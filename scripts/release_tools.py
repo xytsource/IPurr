@@ -16,6 +16,28 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_DISTRIBUTIONS = ("Pillow", "cryptography", "cffi", "pycparser")
 BUILD_DISTRIBUTIONS = ("PyInstaller", "pyinstaller-hooks-contrib", "altgraph", "packaging", "pefile", "pywin32-ctypes", "setuptools")
 REQUIRED_DISTRIBUTIONS = (*RUNTIME_DISTRIBUTIONS, "PyInstaller")
+EXTERNAL_RUNTIME = "Microsoft Visual C++ v14 Redistributable (x64)"
+RUNTIME_URL = "https://aka.ms/vc14/vc_redist.x64.exe"
+
+
+def is_external_runtime(name):
+    filename = str(name).replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return bool(re.fullmatch(
+        r"(?:vcruntime|msvcp|msvcr|concrt|vcomp|vcamp|mfc|mfcm|atl)\d+[a-z0-9_]*\.dll"
+        r"|ucrtbase[d]?\.dll|api-ms-win-crt-[a-z0-9_-]+\.dll",
+        filename,
+    ))
+
+
+def exclude_external_runtime(entries):
+    return [entry for entry in entries if not is_external_runtime(entry[0])
+            and not is_external_runtime(entry[1])]
+
+
+def ensure_external_runtime(binaries):
+    included = sorted({name for name in binaries if is_external_runtime(name)})
+    if included:
+        raise ValueError("Microsoft runtime DLLs must not be bundled: " + ", ".join(included))
 
 
 def sha256(path):
@@ -51,7 +73,7 @@ def source_manifest(root=ROOT):
     for folder in ("ipurr", "assets", "scripts", "tests"):
         files.extend(path for path in (root / folder).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts
-                     and path.suffix.lower() in (".py", ".png", ".ico", ".bat"))
+                     and path.suffix.lower() in (".py", ".png", ".ico", ".bat", ".spec"))
     return {path.relative_to(root).as_posix(): sha256(path) for path in sorted(files)}
 
 
@@ -74,6 +96,7 @@ def build_record(exe, root=ROOT):
         "application": "IPurr",
         "version": __version__,
         "architecture": pe_architecture(exe),
+        "external_runtime": EXTERNAL_RUNTIME,
         "exe_sha256": sha256(exe),
         "python": sys.version.split()[0],
         "tcl": str(tkinter.TclVersion),
@@ -98,6 +121,8 @@ def validate_build_record(record, exe, root=ROOT):
         raise ValueError("Build version does not match the source")
     if record.get("architecture") != "x64" or pe_architecture(exe) != "x64":
         raise ValueError("Expected a Windows x64 executable")
+    if record.get("external_runtime") != EXTERNAL_RUNTIME:
+        raise ValueError("Build does not declare the external runtime requirement")
     if record.get("exe_sha256") != sha256(exe):
         raise ValueError("Executable does not match the verified build")
     if record.get("sources") != source_manifest(root):

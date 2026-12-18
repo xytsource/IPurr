@@ -10,6 +10,7 @@ build/
 dist/
 release/
 *.spec
+!scripts/ipurr.spec
 *.exe
 *.dll
 *.pyd

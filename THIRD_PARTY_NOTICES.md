@@ -25,7 +25,14 @@ binaries. The Windows build may include DLLs, extension modules and
 statically linked libraries not visible as separate files. Before distributing
 a compiled release, inspect that actual executable and collect the complete
 applicable licenses and notices, including OpenSSL, native image codecs, libffi,
-and Microsoft runtime redistribution terms where applicable.
+and the conditions for Microsoft code embedded by linking where applicable.
+
+The Windows executable excludes standalone Visual C++ runtime DLLs from
+its binary archive. Users obtain the required x64 runtime directly from
+[Microsoft](https://aka.ms/vc14/vc_redist.x64.exe). The additional Windows
+conditions in the Python license continue to apply to any embedded Microsoft
+Distributable Code; the source code remains MIT licensed. Review the binary
+terms before use or redistribution.
 
 Reference documentation:
 

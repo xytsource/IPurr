@@ -178,6 +178,7 @@ class ReleaseTests(unittest.TestCase):
                 with zipfile.ZipFile(final) as archive:
                     self.assertNotIn("REVIEW_ONLY.txt", archive.namelist())
                     self.assertIn("LICENSE", archive.namelist())
+                    self.assertIn("WINDOWS_BINARY_TERMS.txt", archive.namelist())
                 self.assertIn(digest, (rel / (final.name + ".sha256")).read_text())
 
     def test_build_source_manifest_has_no_personal_data(self):

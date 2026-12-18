@@ -29,8 +29,11 @@ sample data before relying on it for important inventories.
 
 Check the repository's **Releases** section for an approved Windows x64 ZIP.
 When available, extract the entire archive and run `IPurr.exe`.
-A compiled build does not require Python. If no binary is published yet,
-use the source instructions below.
+A compiled build does not require Python. It requires the Microsoft Visual C++
+v14 Redistributable (x64) installed separately, if absent or outdated.
+[Official Microsoft download](https://aka.ms/vc14/vc_redist.x64.exe).
+Read the Windows binary terms supplied with the release before use.
+If no binary is published yet, use the source instructions below.
 
 ### Run from source
 

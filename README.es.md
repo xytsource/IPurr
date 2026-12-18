@@ -25,7 +25,10 @@ IPurr está en vista previa pública (v0.1.5). Revisa el funcionamiento con dato
 ficticios y conserva respaldos antes de usarlo como inventario importante.
 
 Si hay un ZIP aprobado en **Releases**, extrae su contenido y ejecuta
-`IPurr.exe`. El ejecutable compilado no requiere instalar Python.
+`IPurr.exe`. El ejecutable compilado no requiere instalar Python. Necesita el runtime
+Microsoft Visual C++ v14 x64, instalado por separado si no está disponible
+o está desactualizado ([descarga oficial](https://aka.ms/vc14/vc_redist.x64.exe)).
+Lee las condiciones de distribución del binario incluidas en el ZIP antes de usarlo.
 Si todavía no hay un binario publicado, puedes ejecutar el código fuente:
 
 1. Instala Python 3.14.11 x64 con el lanzador de Python. Se crea un entorno local separado `.venv314`.

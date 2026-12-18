@@ -6,7 +6,7 @@ import sys
 
 from ipurr import __version__
 from .native_notices import fetch_notices, notice_warnings
-from .release_tools import (ROOT, archive_binaries, collect_notices, json_text,
+from .release_tools import (ROOT, EXTERNAL_RUNTIME, RUNTIME_URL, archive_binaries, collect_notices, ensure_external_runtime, json_text,
                             safe_name, sha256, validate_build_record, write_zip)
 
 RELEASE = ROOT / "release"
@@ -32,6 +32,10 @@ def quick_start():
 
 Extract this ZIP into a folder and double-click IPurr.exe.
 Python is not required for a compiled build.
+The Microsoft Visual C++ v14 Redistributable (x64) must be installed separately
+if the required system runtime is unavailable or outdated. Download it from
+Microsoft: https://aka.ms/vc14/vc_redist.x64.exe
+Read WINDOWS_BINARY_TERMS.txt before using or redistributing the executable.
 
 IPurr starts with an empty address inventory. The application saves its
 encrypted vault under %LOCALAPPDATA%\\XYTSOURCE\\IPurr, not in this folder.
@@ -45,6 +49,9 @@ do not attach them to public issues.
 
 Español:
 Extrae el ZIP completo y ejecuta IPurr.exe. No necesitas instalar Python.
+Si el runtime de Microsoft Visual C++ v14 x64 no esta instalado o esta
+desactualizado, obtenlo por separado desde el enlace oficial indicado arriba.
+Lee WINDOWS_BINARY_TERMS.txt antes de utilizar o redistribuir el ejecutable.
 Los datos personales se guardan cifrados en tu perfil de Windows.
 Para moverlos a otro equipo, exporta un respaldo cifrado y conserva su clave.
 La aplicación no está firmada digitalmente; verifica el origen y el SHA-256.
@@ -53,10 +60,35 @@ MIT License | XYTSOURCE
 """
 
 
+def windows_binary_terms():
+    return """IPurr | Windows binary distribution
+
+The MIT license covers the original IPurr source code. Other components
+remain subject to their respective licenses. The compiled Windows package
+contains Python and associated libraries; their license notices accompany it.
+
+The Microsoft Visual C++ runtime DLLs are not shipped as separate binaries
+in this executable. Install the official Microsoft runtime separately if
+needed, under the Microsoft license applicable to that installation.
+
+The Python Windows binary license also includes additional conditions for
+Microsoft Distributable Code embedded by linking. By using or redistributing
+this Windows binary, you agree to comply with those additional conditions
+in the accompanying Python license. If you do not agree, do not use or
+redistribute the compiled binary. Distributors must pass on the applicable
+protective terms to their users as required by that license.
+
+These conditions do not replace the MIT license of the original source.
+"""
+
+
 def report_text(build, binaries, files, warnings, digest):
     return "\n".join([
         f"IPurr v{__version__} — private release review",
         f"Arquitectura: {build['architecture']}",
+        f"Runtime externo requerido: {EXTERNAL_RUNTIME}",
+        f"Descarga oficial: {RUNTIME_URL}",
+        "DLL de runtime de Microsoft incluidas como archivos: ninguna (verificacion automatica).",
         f"Python: {build['python']}",
         f"Tcl: {build['tcl']}; Tk: {build['tk']}",
         f"OpenSSL de cryptography: {build['cryptography_openssl']}",
@@ -81,8 +113,8 @@ def report_text(build, binaries, files, warnings, digest):
         "Revisar antes de distribuir:",
         "- Licencias de Python, Tcl/Tk, Pillow, cryptography, cffi y pycparser.",
         "- Bibliotecas nativas vinculadas estaticamente a Pillow y cryptography, incluido OpenSSL.",
-        "- Licencias y derechos de redistribucion del runtime de Microsoft y cualquier otro binario.",
-        "- Prueba del ZIP en una cuenta/equipo Windows limpio sin Python.",
+        "- Condiciones de Microsoft para codigo incorporado por enlace en los binarios de Python, y avisos de terceros.",
+        "- Prueba del ZIP en un equipo Windows limpio sin Python, con el runtime oficial x64 instalado por separado.",
         "- Verificar que no haya datos personales en ningun archivo adicional.",
         "",
         f"SHA-256 EXE: {build['exe_sha256']}",
@@ -98,6 +130,7 @@ def prepare(final=False, reviewed=False, fetch_native=False):
     binaries = archive_binaries(EXE)
     if not binaries:
         raise ValueError("No binary inventory could be obtained from the executable")
+    ensure_external_runtime(binaries)
     notice_directory = RELEASE / "notices-extra"
     download_warnings = fetch_notices(build, notice_directory) if fetch_native else []
     extra = extra_notices(notice_directory)
@@ -112,7 +145,7 @@ def prepare(final=False, reviewed=False, fetch_native=False):
     RELEASE.mkdir(exist_ok=True)
     base = f"IPurr-v{__version__}-windows-x64"
     path = RELEASE / (base + (".zip" if final else "-REVIEW.zip"))
-    texts = {"README.txt": quick_start(), "BUILD_INFO.json": json_text(build)}
+    texts = {"README.txt": quick_start(), "BUILD_INFO.json": json_text(build), "WINDOWS_BINARY_TERMS.txt": windows_binary_terms()}
     if not final:
         texts["REVIEW_ONLY.txt"] = "Private audit candidate. Do not publish before reviewing all native dependencies and redistribution rights.\n"
     digest = write_zip(path, files, texts)

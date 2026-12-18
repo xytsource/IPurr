@@ -8,8 +8,8 @@ These are source regression results using the available older dependency version
 Python 3.14.11, cryptography 51.0.1, and the new Windows build still require
 verification on the target platform.
 
-- 136 discovered tests
-- 126 passed
+- 142 discovered tests
+- 132 passed
 - 0 failed
 - 10 skipped (2 Windows DPAPI integration tests; 8 desktop tests, including native taskbar and maximize/restore)
 
@@ -50,6 +50,10 @@ generation and exclusion of private artifacts. Native notice tests use simulated
 downloads to verify version-specific selection, provenance, error handling,
 validation, and preservation of existing local notices. They do not establish
 that the upstream download URLs or license texts have been verified end to end.
+Six external-runtime checks cover archive filtering, source/destination aliases,
+spec execution with simulated build objects, runtime exclusion gating, test
+environment isolation, and release instructions. The actual Windows spec build
+and startup with the separately installed runtime remain to be verified.
 Five additional checks cover
 the Windows script layout, project-relative entry points, command references,
 script fingerprints, and documentation paths. Those checks validate source
