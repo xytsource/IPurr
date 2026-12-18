@@ -76,6 +76,28 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(release_tools.add_notices(files, "Example package", (a, b, c)), 2)
             self.assertTrue(all(name.startswith("licenses/Example-package/") for name in files))
 
+    def test_distribution_notice_filter_excludes_python_modules(self):
+        for path in (
+            "packaging/licenses/__init__.py",
+            "packaging/licenses/_spdx.py",
+            "packaging/licenses/__pycache__/__init__.cpython-312.pyc",
+            "setuptools/_vendor/packaging/licenses/_spdx.py",
+            "package-1.0.dist-info/licenses/license.py",
+            "package-1.0.dist-info/licenses/__pycache__/file.pyc",
+            "package-1.0.dist-info/licenses/example.dll",
+        ):
+            with self.subTest(path=path):
+                self.assertFalse(release_tools.distribution_notice_file(path))
+        for path in (
+            "package-1.0.dist-info/licenses/LICENSE",
+            "package-1.0.dist-info/licenses/third_party/zlib.txt",
+            "package/LICENSE.APACHE",
+            "package/COPYING.txt",
+            "package/NOTICE",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(release_tools.distribution_notice_file(path))
+
     def test_zip_verified_and_private_files_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -137,6 +159,7 @@ class ReleaseTests(unittest.TestCase):
                  patch.object(prepare_release, "EXE", exe), \
                  patch.object(prepare_release, "validate_build_record"), \
                  patch.object(prepare_release, "archive_binaries", return_value=["python312.dll"]), \
+                 patch.object(prepare_release, "notice_warnings", return_value=[]), \
                  patch.object(prepare_release, "collect_notices", return_value=({}, ["missing"])) as notices:
                 path, digest, warnings = prepare_release.prepare()
                 self.assertTrue(path.name.endswith("-REVIEW.zip"))

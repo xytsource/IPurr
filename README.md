@@ -34,7 +34,7 @@ use the source instructions below.
 
 ### Run from source
 
-1. Install Python 3.12 x64 with the Windows Python launcher.
+1. Install Python 3.14.11 x64 with the Windows Python launcher. A separate `.venv314` is created locally.
 2. Clone or download this repository.
 3. Run `scripts/demo.bat` to explore fictional examples without saving personal data.
 4. Run `scripts/run.bat` to open your personal local inventory.

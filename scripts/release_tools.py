@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import struct
 import ssl
+import pyexpat
 import zlib
 import sys
 import zipfile
@@ -80,6 +81,8 @@ def build_record(exe, root=ROOT):
         "cryptography_openssl": backend.openssl_version_text(),
         "python_openssl": ssl.OPENSSL_VERSION,
         "python_zlib": zlib.ZLIB_RUNTIME_VERSION,
+        "python_zlib_ng": getattr(zlib, "ZLIBNG_VERSION", None),
+        "python_expat": pyexpat.EXPAT_VERSION,
         "pillow_features": {name: features.version(name) for name in features.get_supported()},
         "dependencies": versions(),
         "sources": source_manifest(root),
@@ -105,9 +108,26 @@ def validate_build_record(record, exe, root=ROOT):
         raise ValueError("Build environment changed; rebuild before packaging")
 
 
+NON_NOTICE_SUFFIXES = frozenset((".py", ".pyi", ".pyw", ".pyc", ".pyo", ".pyd", ".so", ".dll",
+                                 ".exe", ".whl", ".zip", ".obj", ".o", ".a", ".lib", ".class"))
+
+
 def notice_file(path):
-    name = Path(path).name.lower()
+    path = Path(path)
+    name = path.name.lower()
+    if path.suffix.lower() in NON_NOTICE_SUFFIXES or "__pycache__" in path.parts:
+        return False
     return name.startswith(("license", "licence", "copying", "notice", "copyright")) or name == "license.terms"
+
+
+def distribution_notice_file(path):
+    path = Path(path)
+    if path.suffix.lower() in NON_NOTICE_SUFFIXES or "__pycache__" in path.parts:
+        return False
+    parents = tuple(part.lower() for part in path.parts[:-1])
+    in_metadata_licenses = any(part.endswith(".dist-info") and parents[index + 1:index + 2] == ("licenses",)
+                               for index, part in enumerate(parents))
+    return notice_file(path) or in_metadata_licenses
 
 
 def safe_name(value):
@@ -146,8 +166,7 @@ def collect_notices(extra=None):
             continue
         candidates = []
         for entry in dist.files or ():
-            parts = [part.lower() for part in entry.parts]
-            if notice_file(entry) or "licenses" in parts:
+            if distribution_notice_file(entry):
                 candidates.append(Path(dist.locate_file(entry)))
         count = add_notices(files, name, candidates)
         if count == 0 and name in REQUIRED_DISTRIBUTIONS and not supplied(name):

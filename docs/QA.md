@@ -4,9 +4,12 @@
 
 Python 3.12.16, Pillow 13.0.0, cryptography 50.0.0.
 Executed in a Linux environment without an accessible graphical desktop.
+These are source regression results using the available older dependency versions;
+Python 3.14.11, cryptography 51.0.1, and the new Windows build still require
+verification on the target platform.
 
-- 129 discovered tests
-- 119 passed
+- 136 discovered tests
+- 126 passed
 - 0 failed
 - 10 skipped (2 Windows DPAPI integration tests; 8 desktop tests, including native taskbar and maximize/restore)
 
@@ -42,8 +45,12 @@ and after packaging. Those graphical checks are pending on Windows.
 
 Release preparation tests verify PE architecture checks using synthetic
 headers, version consistency, build fingerprints, safe archive names,
-license notice collection/deduplication, candidate-vs-final gating, checksum
-generation and exclusion of private artifacts. Five additional checks cover
+license notice collection/deduplication and exclusion of unrelated Python modules, candidate-vs-final gating, checksum
+generation and exclusion of private artifacts. Native notice tests use simulated
+downloads to verify version-specific selection, provenance, error handling,
+validation, and preservation of existing local notices. They do not establish
+that the upstream download URLs or license texts have been verified end to end.
+Five additional checks cover
 the Windows script layout, project-relative entry points, command references,
 script fingerprints, and documentation paths. Those checks validate source
 structure; execution of the batch scripts requires Windows. The Windows PyInstaller

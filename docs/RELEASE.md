@@ -2,7 +2,8 @@
 
 ## 1. Prepare the source
 
-Use Python 3.12 x64 and a clean checkout. Keep the current version consistent
+Use Python 3.14.11 x64 (or a later final 3.14 maintenance release) and a clean checkout.
+The batch scripts use a separate local `.venv314` environment. Keep the current version consistent
 in `ipurr/__init__.py`, the Windows manifest, the version resource, README files
 and changelog. Use only fictional test data.
 
@@ -24,9 +25,20 @@ a trusted source. Do not instruct users to disable security software.
 
 ## 3. Review the actual binary inventory
 
-Run `scripts/package.bat`. The tool checks the build fingerprint, collects
+From a Command Prompt at the project root, run:
+
+```bat
+scripts\package.bat --fetch-native
+```
+
+This optional flag requests version-specific license texts from the upstream
+OpenSSL, Expat and zlib/zlib-ng repositories on GitHub. Downloads are plain text,
+not executable files. The origin and SHA-256 are recorded beside each notice.
+If a download fails, obtain that exact version's license manually and review it.
+The script does not overwrite existing license files. Run without the flag to
+package entirely offline using the notices already available. The tool checks the build fingerprint, collects
 available third-party notices, inventories bundled native binary filenames,
-records available native dependency versions and creates:
+records available native dependency versions (including Expat and zlib-ng) and creates:
 
 - `release/IPurr-v0.1.5-windows-x64-REVIEW.zip`
 - `release/Revision_release.txt`
@@ -37,12 +49,17 @@ Review the complete binary and static dependency inventory. Ensure full
 license texts, attribution and any required redistribution rights are
 available for the actual versions, including cryptography's embedded OpenSSL,
 Pillow's embedded image libraries, libffi, Python/Tcl/Tk and Microsoft runtime
-files where applicable. The automated inventory cannot establish those rights.
+files where applicable. The automated inventory and downloaded notices cannot
+establish those rights or guarantee completeness. In particular, review any
+additional copyright/NOTICE terms, liblzma/XZ, bzip2, libffi, and the Microsoft
+redistributable terms for the actual interpreter build.
 
 Place any additional verified notice files under
 `release/notices-extra/<component>/`. If an installed package's license was not
 found, use its package name as the component directory. For manually obtained
-runtime notices, use `Python` or `Tcl-Tk`. Do not add customer data, private
+runtime notices, use `Python` or `Tcl-Tk`. For the native licenses reported as
+missing, use the exact component/version directory and `LICENSE.txt` filename
+listed in the report. Keep the upstream source reference with each notice. Do not add customer data, private
 reports or unverified material.
 
 Test the extracted executable on a clean Windows x64 computer without Python.
@@ -75,4 +92,4 @@ final ZIP and its checksum file. Review the release notes, download the
 published ZIP and compare the hash before sharing the link.
 
 GitHub automatically provides source archives. Never commit `dist/`,
-`build/`, `.venv/`, `release/`, real inventories, local settings or backups.
+`build/`, `.venv/`, `.venv314/`, `release/`, real inventories, local settings or backups.

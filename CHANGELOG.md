@@ -5,6 +5,9 @@
 - Retained the tested IPurr interface, mascot and local vault format.
 - Added Windows executable version metadata and verified build fingerprints.
 - Added a binary inventory, licensing review archive and checksum generator.
+- Updated the Windows build environment to Python 3.14.11, cryptography 51.0.1, and GitHub Actions checkout/setup-python v7.
+- Added version-specific native license retrieval and review checks for OpenSSL, Expat, and zlib/zlib-ng.
+- Restricted license collection to actual notice files, excluding Python modules and bytecode.
 - Expanded automated release tests and GitHub Actions build verification.
 - Added bilingual project documentation, contribution guidance and a security policy.
 - Organized Windows entry points under `scripts/` with English names and root-relative execution.

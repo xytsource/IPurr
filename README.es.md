@@ -28,7 +28,7 @@ Si hay un ZIP aprobado en **Releases**, extrae su contenido y ejecuta
 `IPurr.exe`. El ejecutable compilado no requiere instalar Python.
 Si todavía no hay un binario publicado, puedes ejecutar el código fuente:
 
-1. Instala Python 3.12 x64 con el lanzador de Python.
+1. Instala Python 3.14.11 x64 con el lanzador de Python. Se crea un entorno local separado `.venv314`.
 2. Descarga o clona el repositorio.
 3. Ejecuta `scripts/demo.bat` para probarlo con datos ficticios que no se almacenan.
 4. Ejecuta `scripts/run.bat` para abrir tu inventario personal.

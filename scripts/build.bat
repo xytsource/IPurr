@@ -3,9 +3,9 @@ setlocal EnableExtensions DisableDelayedExpansion
 pushd "%~dp0.." || exit /b 1
 call "%CD%\scripts\setup.bat"
 if errorlevel 1 goto error
-".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements-build.txt
+".venv314\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements-build.txt
 if errorlevel 1 goto error
-".venv\Scripts\python.exe" -m scripts.build_windows
+".venv314\Scripts\python.exe" -m scripts.build_windows
 if errorlevel 1 goto error
 echo.
 echo Executable verified in dist\IPurr.exe.

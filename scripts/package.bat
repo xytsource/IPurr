@@ -1,11 +1,11 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 pushd "%~dp0.." || exit /b 1
-if not exist ".venv\Scripts\python.exe" (
+if not exist ".venv314\Scripts\python.exe" (
     echo Run scripts\build.bat first.
     goto error
 )
-".venv\Scripts\python.exe" -m scripts.prepare_release %*
+".venv314\Scripts\python.exe" -m scripts.prepare_release %*
 if errorlevel 1 goto error
 explorer "%CD%\release"
 popd

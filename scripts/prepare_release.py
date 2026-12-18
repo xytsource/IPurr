@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 from ipurr import __version__
+from .native_notices import fetch_notices, notice_warnings
 from .release_tools import (ROOT, archive_binaries, collect_notices, json_text,
                             safe_name, sha256, validate_build_record, write_zip)
 
@@ -61,6 +62,8 @@ def report_text(build, binaries, files, warnings, digest):
         f"OpenSSL de cryptography: {build['cryptography_openssl']}",
         f"OpenSSL de Python: {build['python_openssl']}",
         f"zlib de Python: {build['python_zlib']}",
+        f"zlib-ng de Python: {build.get('python_zlib_ng') or 'no detectado'}",
+        f"Expat de Python: {build.get('python_expat', 'no detectado')}",
         "Componentes de Pillow disponibles en el entorno:",
         *[f"{name}: {version or 'sin version expuesta'}" for name, version in sorted(build["pillow_features"].items())],
         "Dependencias instaladas en el entorno verificado (no todas se empaquetan):",
@@ -89,14 +92,18 @@ def report_text(build, binaries, files, warnings, digest):
     ])
 
 
-def prepare(final=False, reviewed=False):
+def prepare(final=False, reviewed=False, fetch_native=False):
     build = json.loads((DIST / "build-info.json").read_text(encoding="utf-8"))
     validate_build_record(build, EXE)
     binaries = archive_binaries(EXE)
     if not binaries:
         raise ValueError("No binary inventory could be obtained from the executable")
-    extra = extra_notices(RELEASE / "notices-extra")
+    notice_directory = RELEASE / "notices-extra"
+    download_warnings = fetch_notices(build, notice_directory) if fetch_native else []
+    extra = extra_notices(notice_directory)
     files, warnings = collect_notices(extra)
+    warnings.extend(download_warnings)
+    warnings.extend(notice_warnings(build, notice_directory))
     files.update(extra)
     files.update({"IPurr.exe": EXE, "LICENSE": ROOT / "LICENSE",
                   "THIRD_PARTY_NOTICES.md": ROOT / "THIRD_PARTY_NOTICES.md"})
@@ -119,7 +126,10 @@ def prepare(final=False, reviewed=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--final", action="store_true")
+    parser.add_argument("--fetch-native", action="store_true", help="Download version-matched upstream license texts from GitHub.")
     args = parser.parse_args()
+    if args.final and args.fetch_native:
+        parser.error("Fetch and review native notices before finalizing.")
     if os.name != "nt":
         raise SystemExit("Run the release packer on the Windows build computer.")
     reviewed = False
@@ -130,7 +140,7 @@ def main():
             print("Cancelled.")
             return 1
     try:
-        path, digest, warnings = prepare(args.final, reviewed)
+        path, digest, warnings = prepare(args.final, reviewed, args.fetch_native)
     except (OSError, ValueError, RuntimeError, ImportError, KeyError) as error:
         print(f"Release preparation failed: {error}", file=sys.stderr)
         return 1

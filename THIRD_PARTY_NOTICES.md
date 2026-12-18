@@ -11,6 +11,9 @@ are separate works under their own license terms.
 | cryptography | Apache-2.0 or BSD-3-Clause; separate native dependency notices |
 | cffi | MIT; additional libffi notices may apply |
 | pycparser | BSD-3-Clause |
+| OpenSSL | Apache-2.0 (3.x and later); verify the exact bundled versions |
+| Expat | MIT |
+| zlib / zlib-ng | zlib license; retain applicable notices |
 | PyInstaller | GPL-2.0 with its bootloader exception; some files Apache-2.0 |
 
 The pinned versions are listed in `requirements.txt` and
@@ -33,6 +36,7 @@ Reference documentation:
 - [Microsoft Visual C++ redistribution](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
 
 The release review script inventories a verified build and copies available
-notices. It does not determine redistribution permission or prove that every
+notices. Optional native notice downloads use the upstream version tags and
+record their source URLs and file hashes. It does not determine redistribution permission or prove that every
 statically linked library has been identified. Complete the manual audit
 before sharing the binary.

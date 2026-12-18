@@ -29,7 +29,7 @@ class ScriptTests(unittest.TestCase):
         package = (ROOT / "scripts" / "package.bat").read_text(encoding="ascii")
         self.assertNotIn('call "%CD%\\scripts\\setup.bat"', package)
         self.assertIn("-m scripts.prepare_release %*", package)
-        self.assertIn('if not exist ".venv\\Scripts\\python.exe"', package)
+        self.assertIn('if not exist ".venv314\\Scripts\\python.exe"', package)
         self.assertIn("-m scripts.build_windows", (ROOT / "scripts" / "build.bat").read_text(encoding="ascii"))
 
     def test_script_line_endings_and_fingerprint(self):

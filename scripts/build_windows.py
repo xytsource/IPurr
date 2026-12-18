@@ -23,8 +23,8 @@ def smoke(program, report):
 
 
 def main():
-    if os.name != "nt" or struct.calcsize("P") != 8 or sys.version_info[:2] != (3, 12):
-        raise SystemExit("IPurr requires Windows with Python 3.12 x64 for this build.")
+    if os.name != "nt" or struct.calcsize("P") != 8 or sys.version_info[:2] != (3, 14) or sys.version_info[:3] < (3, 14, 11) or sys.version_info.releaselevel != "final":
+        raise SystemExit("IPurr requires Windows with Python 3.14.11 or later 3.14 x64 for this build.")
     try:
         DIST.mkdir(exist_ok=True)
         BUILD_INFO.unlink(missing_ok=True)
