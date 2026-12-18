@@ -1,7 +1,5 @@
 # IPurr
 
-<img src="assets/icon.png" alt="IPurr mascot" width="96">
-
 **A local IP address organizer for Windows, with a slightly overworked cat.**
 
 Designed for networking, IT support and CCTV workflows. Keep frequently used
@@ -9,6 +7,8 @@ addresses, ports and notes in one compact desktop application, then open
 the desired endpoint in your default browser.
 
 [Español](README.es.md) · [License](LICENSE) · [Changelog](CHANGELOG.md)
+
+![IPurr in dark mode with fictional demo data](docs/preview.png)
 
 ## Features
 

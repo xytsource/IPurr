@@ -1,13 +1,13 @@
 # IPurr
 
-<img src="assets/icon.png" alt="Gato de IPurr" width="96">
-
 **Organizador local de direcciones IP para Windows, con un gato un poco cansado de trabajar.**
 
 Una herramienta compacta para soporte informático, redes y CCTV. Permite
 guardar direcciones, puertos y notas y abrirlas en el navegador predeterminado.
 
 [English](README.md) · [Licencia](LICENSE) · [Historial](CHANGELOG.md)
+
+![IPurr en modo oscuro con datos ficticios de demostración](docs/preview.png)
 
 ## Características
 
