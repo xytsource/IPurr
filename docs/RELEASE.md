@@ -1,0 +1,78 @@
+# Windows release process
+
+## 1. Prepare the source
+
+Use Python 3.12 x64 and a clean checkout. Keep the current version consistent
+in `ipurr/__init__.py`, the Windows manifest, the version resource, README files
+and changelog. Use only fictional test data.
+
+Run `scripts/test.bat` and complete the applicable Windows cases in [QA.md](QA.md).
+The GitHub Actions workflow runs automated tests, a Python dependency audit
+and attempts a verified Windows build. Review any audit finding before release. A green workflow is not a substitute for a clean-PC test.
+
+## 2. Verify the executable
+
+Run `scripts/build.bat`. It installs the pinned build requirements, checks
+dependency consistency, runs tests, verifies source startup, compiles a
+single-file Windows x64 executable and checks startup of the compiled EXE.
+The build saves a fingerprint of the executable and source files in
+`dist/build-info.json`. Do not change the source or build environment between
+compiling and preparing the release. Rebuild if anything changes.
+
+The executable is not digitally signed. Verify the checksum and run it from
+a trusted source. Do not instruct users to disable security software.
+
+## 3. Review the actual binary inventory
+
+Run `scripts/package.bat`. The tool checks the build fingerprint, collects
+available third-party notices, inventories bundled native binary filenames,
+records available native dependency versions and creates:
+
+- `release/IPurr-v0.1.5-windows-x64-REVIEW.zip`
+- `release/Revision_release.txt`
+
+Both are private review artifacts, not files to upload to GitHub.
+
+Review the complete binary and static dependency inventory. Ensure full
+license texts, attribution and any required redistribution rights are
+available for the actual versions, including cryptography's embedded OpenSSL,
+Pillow's embedded image libraries, libffi, Python/Tcl/Tk and Microsoft runtime
+files where applicable. The automated inventory cannot establish those rights.
+
+Place any additional verified notice files under
+`release/notices-extra/<component>/`. If an installed package's license was not
+found, use its package name as the component directory. For manually obtained
+runtime notices, use `Python` or `Tcl-Tk`. Do not add customer data, private
+reports or unverified material.
+
+Test the extracted executable on a clean Windows x64 computer without Python.
+Perform the critical manual QA cases, including backup/restore, language and
+theme switches, minimize/restore, and resizing.
+
+## 4. Finalize only after review
+
+After the manual checks and license review are complete, open Command Prompt
+in the project root and run:
+
+```bat
+scripts\package.bat --final
+```
+
+Confirm with `REVIEWED` only if the applicable redistribution permissions and
+license notices are verified and the clean-PC tests passed. Automatic missing
+license notices will block finalization.
+
+The resulting `release/IPurr-v0.1.5-windows-x64.zip` and its `.sha256` companion
+are the release assets. The README and build information are included.
+The source remains in the repository, and the build environment and review
+files remain local.
+
+## 5. Publish
+
+Create a release from the exact reviewed source commit with tag `v0.1.5`.
+For an initial public preview, mark it as a pre-release. Attach only the
+final ZIP and its checksum file. Review the release notes, download the
+published ZIP and compare the hash before sharing the link.
+
+GitHub automatically provides source archives. Never commit `dist/`,
+`build/`, `.venv/`, `release/`, real inventories, local settings or backups.
